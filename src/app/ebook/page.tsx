@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Download, Shield, RefreshCw, Smartphone, Award, ShieldCheck, MessageCircle } from 'lucide-react';
+import { Download, Shield, RefreshCw, Smartphone, ShieldCheck, MessageCircle } from 'lucide-react';
 import styles from './page.module.css';
 
 function AccordionItem({ question, answer }: { question: string; answer: string }) {
@@ -21,13 +21,6 @@ function AccordionItem({ question, answer }: { question: string; answer: string 
 export default function EbookPage() {
   const hotmartUrl = process.env.NEXT_PUBLIC_HOTMART_URL || '#';
 
-  const testimonials = [
-    { name: 'Mariana G.', location: 'Mendoza', text: 'Lo compré por curiosidad y terminé arreglando una pérdida en la cocina el mismo día. Me ahorré la visita del plomero, que acá sale carísimo.', initial: 'M' },
-    { name: 'Juan P.', location: 'San Luis', text: 'Súper claro y bien explicado. Lo bueno es que también te dice cuándo NO meterte y llamar a un profesional. Ideal para los que no sabemos nada.', initial: 'J' },
-    { name: 'Carla R.', location: 'Buenos Aires', text: 'Lo tengo en el celu y lo consulto seguido. La parte de electricidad me sacó muchas dudas, ya cambié dos enchufes sola.', initial: 'C' },
-    { name: 'Diego M.', location: 'Córdoba', text: 'Vale 10 veces lo que cuesta. Con un solo arreglo ya lo recuperé. Lo recomiendo a cualquiera que tenga casa propia o alquile.', initial: 'D' },
-  ];
-
   const faqs = [
     { q: '¿Cómo recibo el ebook después de pagar?', a: 'Una vez realizado el pago, recibís un link de descarga directa en tu correo electrónico. También podés acceder desde la plataforma de Hotmart.' },
     { q: '¿En qué formato está?', a: 'El ebook está en formato PDF, compatible con celulares, tablets, computadoras y lectores electrónicos. Lo podés leer en cualquier dispositivo.' },
@@ -39,10 +32,6 @@ export default function EbookPage() {
 
   return (
     <>
-      <div className={styles.topBar}>
-        🔥 OFERTA POR HOY: 50% OFF + Acceso inmediato · Precio promocional por tiempo limitado
-      </div>
-
       {/* SECCIÓN 1 — HERO */}
       <section className={styles.hero}>
         <div className={styles.heroInner}>
@@ -59,19 +48,11 @@ export default function EbookPage() {
               electricidad, gas y humedad{' '}
               <strong>sin experiencia previa</strong>.
             </p>
-            <div className={styles.rating}>
-              <span className={styles.stars}>★★★★★</span>
-              <span>4.9/5 · +1.200 personas ya lo descargaron</span>
-            </div>
             <div className={styles.heroPrice}>
-              <span className={styles.heroPriceOriginal}>$5.999</span>
               <span className={styles.heroPriceCurrent}>$2.999</span>
-              <span className={styles.discountBadge}>-50% HOY</span>
             </div>
             <div className={styles.badgesRow}>
-              <span className={styles.badgeSolid}>🔥 50% OFF SOLO POR HOY</span>
               <span className={styles.badgeOutline}>⏱ Acceso inmediato</span>
-              <span className={styles.badgeOutline}>⚠️ Oferta por tiempo limitado</span>
             </div>
             <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className={styles.heroCtaButton}>
               <Download size={20} />
@@ -95,28 +76,6 @@ export default function EbookPage() {
               className={styles.ebookImg}
               priority
             />
-          </div>
-        </div>
-      </section>
-
-      {/* SECCIÓN 2 — STATS */}
-      <section className={styles.statsSection}>
-        <div className={styles.statsGrid}>
-          <div className={styles.statItem}>
-            <span className={styles.statNumber}>+1.200</span>
-            <span className={styles.statLabel}>Lectores activos</span>
-          </div>
-          <div className={styles.statItem}>
-            <span className={styles.statNumber}>+30</span>
-            <span className={styles.statLabel}>Páginas de contenido</span>
-          </div>
-          <div className={styles.statItem}>
-            <span className={styles.statNumber}>6</span>
-            <span className={styles.statLabel}>Áreas del hogar</span>
-          </div>
-          <div className={styles.statItem}>
-            <span className={styles.statNumber}>4.9</span>
-            <span className={styles.statLabel}>Valoración promedio</span>
           </div>
         </div>
       </section>
@@ -151,7 +110,7 @@ export default function EbookPage() {
           </div>
           <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className={styles.problemCta}>
             <Download size={20} />
-            DESCARGAR CON 50% DE DESCUENTO
+            QUIERO EL EBOOK AHORA
           </a>
           <p className={styles.problemTrust}>Acceso inmediato · Garantía 7 días</p>
         </div>
@@ -223,7 +182,6 @@ export default function EbookPage() {
             <Download size={20} />
             QUIERO EL EBOOK AHORA — $2.999
           </a>
-          <p className={styles.contentTrust}>🔥 50% OFF solo por hoy</p>
         </div>
       </section>
 
@@ -288,40 +246,7 @@ export default function EbookPage() {
                 <h3 className={styles.benefitCardTitle}>Tips de seguridad</h3>
                 <p className={styles.benefitCardText}>En cada capítulo</p>
               </div>
-              <div className={styles.benefitCard}>
-                <span className={styles.benefitIconCircle}>
-                  <Award size={22} />
-                </span>
-                <h3 className={styles.benefitCardTitle}>Calidad profesional</h3>
-                <p className={styles.benefitCardText}>Hecho por expertos</p>
-              </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECCIÓN 6 — TESTIMONIOS */}
-      <section className={styles.testimonialsSection}>
-        <div className={styles.testimonialsInner}>
-          <span className={styles.testimonialsTag}>+1.200 PERSONAS YA LO DESCARGARON</span>
-          <h2 className={styles.testimonialsTitle}>Lo que dicen quienes ya están ahorrando</h2>
-          <p className={styles.testimonialsSub}>
-            Personas comunes, sin experiencia previa, que dejaron de pagar de más.
-          </p>
-          <div className={styles.testimonialsGrid}>
-            {testimonials.map((t, i) => (
-              <div key={i} className={styles.testimonialCard}>
-                <div className={styles.testimonialStars}>★★★★★</div>
-                <p className={styles.testimonialText}>"{t.text}"</p>
-                <div className={styles.testimonialAuthor}>
-                  <span className={styles.testimonialAvatar}>{t.initial}</span>
-                  <div>
-                    <p className={styles.testimonialName}>{t.name}</p>
-                    <p className={styles.testimonialLoc}>{t.location}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -367,7 +292,7 @@ export default function EbookPage() {
               <h2 className={styles.whatsappTitle}>¿Tenés dudas antes de comprar?</h2>
               <p className={styles.whatsappSub}>Escribinos por WhatsApp y te respondemos en minutos. Sin compromiso.</p>
             </div>
-            <a href="https://wa.me/5492601234567" target="_blank" rel="noopener noreferrer" className={styles.whatsappBtn}>
+            <a href="https://wa.me/5492665066606" target="_blank" rel="noopener noreferrer" className={styles.whatsappBtn}>
               💬 Escribime por WhatsApp
             </a>
           </div>
@@ -378,7 +303,6 @@ export default function EbookPage() {
       <section className={styles.ctaFinalSection}>
         <div className={styles.ctaFinalInner}>
           <div className={styles.ctaFinalCard}>
-            <span className={styles.ctaFinalBadge}>⏰ ÚLTIMA OPORTUNIDAD AL 50% OFF</span>
             <h2 className={styles.ctaFinalTitle}>
               Llevátelo hoy y empezá a ahorrar mañana
             </h2>
@@ -387,8 +311,6 @@ export default function EbookPage() {
             </p>
             <div className={styles.ctaFinalPrice}>
               <span className={styles.ctaPriceCurrent}>$2.999</span>
-              <span className={styles.ctaPriceOriginal}>$5.999</span>
-              <span className={styles.ctaDiscountBadge}>-50%</span>
             </div>
             <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className={styles.ctaFinalBtn}>
               <Download size={20} />
