@@ -7,8 +7,6 @@ import Link from 'next/link';
 import { Clock, AlertTriangle, Wrench, BookOpen, MapPin, Bell, Check, CheckCircle, Info, ExternalLink, Zap, Droplets, Flame, Sparkles, Plug, Shield, CloudRain, Paintbrush, Hammer } from 'lucide-react';
 import styles from './page.module.css';
 
-const UMBRAL = 1989;
-
 const cssVar = (name: string, value: number | string) => ({ [name]: value } as React.CSSProperties);
 
 const ejemplos = [
@@ -88,8 +86,6 @@ export default function HomePage() {
   const [conversationHistory, setConversationHistory] = useState<{ role: string; content: string }[]>([]);
   const [disabledChips, setDisabledChips] = useState<Set<number>>(new Set());
   const [location, setLocation] = useState<string | null>(null);
-  const [visitCount, setVisitCount] = useState<number | null>(null);
-  const [displayCount, setDisplayCount] = useState(0);
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
   const [lastQuery, setLastQuery] = useState('');
   const [notifEmail, setNotifEmail] = useState('');
@@ -188,34 +184,8 @@ export default function HomePage() {
   useEffect(() => {
     const sb = supabase;
     if (!sb) return;
-    sb.from('visitas').insert({}).then(() => {
-      sb.from('visitas').select('*', { count: 'exact', head: true }).then(({ count }) => {
-        if (count !== null) setVisitCount(count);
-      });
-    });
+    sb.from('visitas').insert({}).then(() => {});
   }, []);
-
-  const targetCount = visitCount !== null ? Math.max(UMBRAL, visitCount) : UMBRAL;
-
-  useEffect(() => {
-    if (displayCount >= targetCount) return;
-    const duration = 2000;
-    const start = performance.now();
-    const from = 0;
-    const diff = targetCount - from;
-    let frame: number;
-    const animate = (now: number) => {
-      const elapsed = now - start;
-      const t = Math.min(elapsed / duration, 1);
-      const easeOut = 1 - Math.pow(1 - t, 3);
-      setDisplayCount(Math.round(from + diff * easeOut));
-      if (t < 1) {
-        frame = requestAnimationFrame(animate);
-      }
-    };
-    frame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frame);
-  }, [targetCount]);
 
   useEffect(() => {
     if (!showLocationDropdown) return;
@@ -490,11 +460,10 @@ export default function HomePage() {
 
           <div className={styles.socialProof}>
             <div className={styles.proofPill}>
-              <span className={styles.liveDot} />
-              +{displayCount.toLocaleString()} problemas resueltos esta semana
+              📘 89 guías gratis en el blog
             </div>
             <div className={styles.proofPill}>
-              ⭐ 4.8 · 342 reseñas
+              🔎 +27.000 apariciones del blog en Google
             </div>
           </div>
 
@@ -878,8 +847,9 @@ export default function HomePage() {
             </div>
           </div>
           <div className={styles.statsRow} data-reveal>
-            <div className={styles.stat}><b data-count="1989" suppressHydrationWarning>1.989</b><span>problemas resueltos esta semana</span></div>
-            <div className={styles.stat}><b data-count="342" suppressHydrationWarning>342</b><span>reseñas, promedio 4.8</span></div>
+            <div className={styles.stat}><b data-count="89" suppressHydrationWarning>89</b><span>guías gratis en el blog</span></div>
+            <div className={styles.stat}><b data-count="27000" data-prefix="+" suppressHydrationWarning>+27.000</b><span>apariciones en Google (mayo a diciembre 2026)</span></div>
+            <div className={styles.stat}><b data-count="197" suppressHydrationWarning>197</b><span>visitas desde Google (mismo período)</span></div>
           </div>
         </div>
       </section>
@@ -887,7 +857,6 @@ export default function HomePage() {
       <section className={styles.ebookSection}>
         <div className={styles.ebookBanner} data-reveal>
           <div className={styles.ebookContent}>
-            <span className={styles.ebookBadge}>🔥 OFERTA POR TIEMPO LIMITADO</span>
             <h2 className={styles.ebookTitle}>
               Dejá de gastar miles en técnicos
             </h2>
