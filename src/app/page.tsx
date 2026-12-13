@@ -698,14 +698,14 @@ export default function HomePage() {
             )}
             </>)}
 
-            <Link href="/profesionales#planes" className={styles.comingLink}>
+            <Link href="/profesionales" className={styles.comingLink}>
               <div className={styles.comingCard}>
                 <span className={styles.comingIcon}><MapPin size={18} /></span>
                 <div className={styles.comingContent}>
                   <span className={styles.comingBadge}>MUY PRONTO</span>
                   <p className={styles.comingTitle}>Encontrá profesionales de confianza cerca tuyo</p>
-                  <p className={styles.comingDesc}>Estamos armando un directorio de profesionales matriculados por zona.</p>
-                  <p className={styles.comingNote}>¿Sos profesional y querés aparecer? Dejanos tus datos.</p>
+                  <p className={styles.comingDesc}>Pedí un turno en San Luis y coordinamos quién va a tu casa.</p>
+                  <p className={styles.comingNote}>¿Sos profesional? Sumate sin cuota mensual.</p>
                   <span className={styles.comingBtn}>Quiero ofrecer mis servicios</span>
                 </div>
               </div>

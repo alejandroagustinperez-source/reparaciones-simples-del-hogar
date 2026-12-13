@@ -16,7 +16,7 @@ export default function PrivacidadPage() {
   return (
     <section className={styles.page}>
       <h1 className={styles.title}>Política de Privacidad</h1>
-      <p className={styles.updated}>Última actualización: enero 2025</p>
+      <p className={styles.updated}>Última actualización: diciembre 2026</p>
 
       <div className={styles.content}>
         <div className={styles.section}>
@@ -35,6 +35,12 @@ export default function PrivacidadPage() {
             <li>
               <strong>Datos del formulario de contacto:</strong> nombre,
               dirección de email y mensaje que nos enviés voluntariamente.
+            </li>
+            <li>
+              <strong>Pedidos de turno:</strong> nombre, teléfono, dirección y
+              descripción del problema. Los usamos para coordinar la visita y
+              compartimos lo necesario con el profesional asignado. Podés pedir
+              que los borremos.
             </li>
             <li>
               <strong>Datos de navegación anónimos:</strong> a través de Google

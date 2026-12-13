@@ -9,7 +9,7 @@ const navLinks = [
   { label: 'Blog', href: 'https://blog.reparacionessimplesdelhogar.com.ar', external: true },
   { label: 'Ebook', href: '/ebook' },
   { label: 'Contacto', href: '/contacto' },
-  { label: 'Planes para Profesionales', href: '/profesionales' },
+  { label: 'Profesionales', href: '/profesionales' },
 ];
 
 function FacebookIcon() {

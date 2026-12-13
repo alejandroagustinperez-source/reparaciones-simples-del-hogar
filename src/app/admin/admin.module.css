@@ -1,0 +1,12 @@
+.wrap { max-width: 980px; margin: 0 auto; padding: 88px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+.wrap h1, .wrap h2, .wrap h3 { color: var(--navy); margin: 0; }
+.wrap input, .wrap select, .wrap textarea { font: inherit; font-size: 1rem; padding: 8px 10px; border: 1px solid #cfd6df; border-radius: 8px; background: #fff; color: #1b2b42; width: 100%; box-sizing: border-box; }
+.wrap input[type='checkbox'] { width: 20px; height: 20px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #cfd6df; background: #fff; color: var(--navy); cursor: pointer; }
+.active, .primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.card { background: #fff; border: 1px solid #e2e7ee; border-radius: 12px; padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 6px; font: inherit; color: #1b2b42; min-width: 0; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; color: #5d6b80; }
+.tag { align-self: flex-start; font-size: 0.75rem; font-weight: 600; border: 1px solid currentColor; border-radius: 99px; padding: 1px 9px; }
+.error { color: #b03a2e; }

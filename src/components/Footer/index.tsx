@@ -40,7 +40,7 @@ export default function Footer() {
             <li><a href="https://blog.reparacionessimplesdelhogar.com.ar" className={styles.link} target="_self">Blog</a></li>
             <li><Link href="/ebook" className={styles.link}>Ebook</Link></li>
             <li><Link href="/contacto" className={styles.link}>Contacto</Link></li>
-            <li><Link href="/profesionales" className={styles.link}>Planes para Profesionales</Link></li>
+            <li><Link href="/profesionales" className={styles.link}>Profesionales</Link></li>
           </ul>
         </div>
 
