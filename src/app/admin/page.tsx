@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import s from './admin.module.css';
 import Mapa, { COLORES } from './Mapa';
 import Visitas from './Visitas';
+import Publicidad from './Publicidad';
 
 type Row = Record<string, any>;
 type Campo = { k: string; t: string; tipo?: 'text' | 'number' | 'geo' | 'date' | 'datetime-local' | 'area' | 'check' | 'select' | 'puntos' | 'sino'; op?: string[] };
@@ -50,7 +51,7 @@ export default function Admin() {
   const [nueva, setNueva] = useState<{ a: string; b: string; aviso: string } | null>(null);
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
-  const [vista, setVista] = useState<'pedidos' | 'pros' | 'mapa' | 'blog'>('pros');
+  const [vista, setVista] = useState<'pedidos' | 'pros' | 'mapa' | 'blog' | 'publi'>('pros');
   const [pedidos, setPedidos] = useState<Row[]>([]);
   const [pros, setPros] = useState<Row[]>([]);
   const [edit, setEdit] = useState<Row | null>(null);
@@ -169,12 +170,12 @@ export default function Admin() {
         </form>
       )}
       <nav className={s.nav}>
-        {([['pros', `Profesionales (${pros.length})`], ['pedidos', `Trabajos (${pedidos.length})`], ['mapa', 'Mapa'], ['blog', 'Visitas del blog']] as const).map(([v, t]) => (
+        {([['pros', `Profesionales (${pros.length})`], ['pedidos', `Trabajos (${pedidos.length})`], ['mapa', 'Mapa'], ['blog', 'Visitas del blog'], ['publi', 'Publicidad']] as const).map(([v, t]) => (
           <button key={v} className={`${s.navItem} ${vista === v ? s.navOn : ''}`} onClick={() => { setVista(v); setEdit(null); setFiltro(''); }}>{t}</button>
         ))}
       </nav>
 
-      {vista === 'blog' ? <Visitas /> : edit ? (
+      {vista === 'publi' ? <Publicidad /> : vista === 'blog' ? <Visitas /> : edit ? (
         <form style={{ display: 'flex', flexDirection: 'column', gap: 14 }} onSubmit={guardar}>
           <div className={s.panel}>
             <h2>{edit.id ? (vista === 'pedidos' ? `Trabajo #${edit.id}` : edit.nombre) : vista === 'pedidos' ? 'Nuevo trabajo' : 'Nuevo profesional'}</h2>
