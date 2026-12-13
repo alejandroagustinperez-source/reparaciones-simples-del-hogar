@@ -32,9 +32,3 @@ Consecuencias:
 - `/admin` pide solo la contraseña (el usuario está fijo en el código) y tiene tarjetas, filtros por estado, rubro y zona, mapa (OpenStreetMap, sin costo) y visitas del blog.
 - El blog (`blog-reparaciones`, `app/api/visita`) anota nota, país, provincia y ciudad en `rs_visitas` (`sql/visitas.sql`). No guarda IP.
 - El historial de Google que muestra el tablero es una foto fija de Search Console en `src/app/admin/Visitas.tsx`.
-
-## Publicidad de la pantalla del auto
-
-- La pantalla vive en el repo `apcm` (`pantalla/`). Se maneja desde la pestaña Publicidad del tablero.
-- Tablas `rs_pantalla` (avisos, lectura pública) y `rs_pantalla_estado` (última conexión y vueltas) en el mismo proyecto de Supabase. SQL en `sql/pantalla.sql`.
-- La pantalla consulta cada 2 minutos; sin internet usa la última lista guardada.
