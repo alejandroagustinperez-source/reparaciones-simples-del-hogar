@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { Clock, AlertTriangle, Wrench, BookOpen, MapPin, Bell, Check, CheckCircle, Info, ExternalLink, Zap, Droplets, Flame, Sparkles, Plug, Shield, CloudRain, Paintbrush, Hammer } from 'lucide-react';
 import styles from './page.module.css';
@@ -179,12 +178,6 @@ export default function HomePage() {
         setLocation(loc);
       })
       .catch(() => setLocation('Argentina'));
-  }, []);
-
-  useEffect(() => {
-    const sb = supabase;
-    if (!sb) return;
-    sb.from('visitas').insert({}).then(() => {});
   }, []);
 
   useEffect(() => {

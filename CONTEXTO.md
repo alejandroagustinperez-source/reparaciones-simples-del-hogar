@@ -18,7 +18,7 @@ Consecuencias:
   contraseña la cambia para los dos usos.
 - Lo que se haga sobre ese proyecto (pausa, borrado, respaldo) afecta a los dos sitios.
 - Para separarlos más adelante: crear un proyecto propio, correr `sql/turnos.sql`, copiar las
-  filas `rs_*` y cambiar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+  filas `rs_*` y cambiar la dirección y la clave pública en `src/lib/supabase.ts` (van fijas ahí porque en Vercel quedó una variable vieja que pisaba a `.env.local`).
 
 ## Reglas del servicio
 - Comisión: 10% de la mano de obra, sin materiales, solo si el trabajo se hace. Sin cuota mensual.
