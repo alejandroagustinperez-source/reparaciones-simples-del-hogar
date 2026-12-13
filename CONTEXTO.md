@@ -1,0 +1,29 @@
+# Contexto: profesionales y tablero (decidido el 13/12/2026)
+
+## Qué hay
+- `/profesionales`: el cliente pide un turno; llega por WhatsApp a Alejandro y queda guardado.
+- `/admin`: tablero privado de trabajos y profesionales. Entra solo quien figure en `rs_admins`.
+- `sql/turnos.sql`: tablas `rs_*`, permisos y las dos funciones que puede usar el público.
+
+## La base de datos es la de MiQuipu
+Las tablas `rs_*` viven en el proyecto Supabase **quipu** (`bgjwxlfopuaebuqciaes`).
+
+Por qué: el proyecto `reparaciones-hogar` está pausado y el plan gratis permite dos proyectos
+activos, ocupados por MiQuipu y Selah Vida, que están en uso. Las otras opciones eran pausar
+Selah Vida (su app dejaba de funcionar) o pagar. Alejandro eligió compartir la de MiQuipu.
+
+Consecuencias:
+- No tocar tablas sin prefijo `rs_` desde este sitio.
+- El usuario administrador es la cuenta de Alejandro que ya existía en ese proyecto; cambiar su
+  contraseña la cambia para los dos usos.
+- Lo que se haga sobre ese proyecto (pausa, borrado, respaldo) afecta a los dos sitios.
+- Para separarlos más adelante: crear un proyecto propio, correr `sql/turnos.sql`, copiar las
+  filas `rs_*` y cambiar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+## Reglas del servicio
+- Comisión: 10% de la mano de obra, sin materiales, solo si el trabajo se hace. Sin cuota mensual.
+- Zonas: San Luis capital, La Punta, Juana Koslay y Potrero de los Funes.
+- No se publican las redes del profesional. Se publica solo con su autorización.
+- La puntuación y el cumplimiento salen de trabajos cerrados; si no hay, figura como "Nuevo".
+- No publicar cifras ni testimonios que no sean reales.
+- El listado con teléfonos de profesionales no va al repositorio, que es público.
