@@ -27,3 +27,8 @@ Consecuencias:
 - La puntuación y el cumplimiento salen de trabajos cerrados; si no hay, figura como "Nuevo".
 - No publicar cifras ni testimonios que no sean reales.
 - El listado con teléfonos de profesionales no va al repositorio, que es público.
+
+## Tablero: mapa y visitas del blog (13/12/2026)
+- `/admin` pide solo la contraseña (el usuario está fijo en el código) y tiene tarjetas, filtros por estado, rubro y zona, mapa (OpenStreetMap, sin costo) y visitas del blog.
+- El blog (`blog-reparaciones`, `app/api/visita`) anota nota, país, provincia y ciudad en `rs_visitas` (`sql/visitas.sql`). No guarda IP.
+- El historial de Google que muestra el tablero es una foto fija de Search Console en `src/app/admin/Visitas.tsx`.

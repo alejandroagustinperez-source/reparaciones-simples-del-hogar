@@ -43,6 +43,11 @@ export default function PrivacidadPage() {
               que los borremos.
             </li>
             <li>
+              <strong>Visitas al blog:</strong> anotamos qué nota se abrió y el país,
+              provincia y ciudad aproximados. No guardamos tu IP ni datos que te
+              identifiquen.
+            </li>
+            <li>
               <strong>Datos de navegación anónimos:</strong> a través de Google
               Analytics y Google AdSense, como páginas visitadas, tiempo de
               sesión y datos agregados de tráfico.

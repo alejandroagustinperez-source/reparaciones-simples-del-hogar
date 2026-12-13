@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import s from './admin.module.css';
 import Mapa, { COLORES } from './Mapa';
+import Visitas from './Visitas';
 
 type Row = Record<string, any>;
 type Campo = { k: string; t: string; tipo?: 'text' | 'number' | 'geo' | 'date' | 'datetime-local' | 'area' | 'check' | 'select' | 'puntos' | 'sino'; op?: string[] };
@@ -29,6 +30,18 @@ const PRO: [string, Campo[]][] = [
   ['Ficha pública', [{ k: 'foto_url', t: 'Enlace a la foto' }, { k: 'google_url', t: 'Enlace de Google Maps' }, { k: 'google_puntaje', t: 'Puntaje en Google', tipo: 'number' }, { k: 'google_resenas', t: 'Cantidad de reseñas', tipo: 'number' }, { k: 'autoriza_publicar', t: 'Autorizó publicar sus datos', tipo: 'check' }, { k: 'publicado', t: 'Publicar en la página', tipo: 'check' }]],
 ];
 
+const COLOR_PEDIDO: Record<string, string> = {
+  Nuevo: '#e8760c', Contactado: '#1769c2', Visita: '#7b3fb5', 'Presupuesto enviado': '#0f7c86', Aprobado: '#1d8a4a', Rechazado: '#b03a2e',
+  'En obra': '#9a6b00', Finalizado: '#2f6b3a', Cerrado: '#5d6b80', Cancelado: '#3d3d3d',
+};
+// "0266 15-458-4183" → enlace de WhatsApp argentino (549 + característica + número).
+const whatsapp = (tel: string) => {
+  let d = (tel ?? '').replace(/\D/g, '').replace(/^0/, '');
+  if (d.length === 12 && d.slice(3, 5) === '15') d = d.slice(0, 3) + d.slice(5);
+  return d.length === 10 ? `https://wa.me/549${d}` : '';
+};
+const opciones = (filas: Row[], k: string) => Array.from(new Set(filas.map((f) => f[k]).filter(Boolean))).sort() as string[];
+
 const plata = (n: number) => '$' + Math.round(n || 0).toLocaleString('es-AR');
 const local = (v: string) => { const d = new Date(v); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 
@@ -37,12 +50,14 @@ export default function Admin() {
   const [nueva, setNueva] = useState<{ a: string; b: string; aviso: string } | null>(null);
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
-  const [vista, setVista] = useState<'pedidos' | 'pros' | 'mapa'>('pedidos');
+  const [vista, setVista] = useState<'pedidos' | 'pros' | 'mapa' | 'blog'>('pros');
   const [pedidos, setPedidos] = useState<Row[]>([]);
   const [pros, setPros] = useState<Row[]>([]);
   const [edit, setEdit] = useState<Row | null>(null);
   const [filtro, setFiltro] = useState('');
   const [buscar, setBuscar] = useState('');
+  const [rubro, setRubro] = useState('');
+  const [zona, setZona] = useState('');
 
   const cargar = useCallback(async () => {
     if (!supabase) return;
@@ -63,15 +78,15 @@ export default function Admin() {
   }, []);
   useEffect(() => { if (sesion) cargar(); }, [sesion, cargar]);
 
-  const prosFiltrados = useMemo(() => pros.filter((p) => (!filtro || p.estado_contacto === filtro) && `${p.nombre} ${p.rubro} ${p.zona}`.toLowerCase().includes(buscar.toLowerCase())), [pros, filtro, buscar]);
+  const prosFiltrados = useMemo(() => pros.filter((p) => (!filtro || p.estado_contacto === filtro) && (!rubro || p.rubro === rubro) && (!zona || p.zona === zona) && `${p.nombre} ${p.rubro} ${p.zona} ${p.telefono}`.toLowerCase().includes(buscar.toLowerCase())), [pros, filtro, rubro, zona, buscar]);
 
   if (!supabase) return <main className={s.wrap}><h1>Tablero</h1><p>Falta conectar la base de datos.</p></main>;
 
   if (!sesion) {
     return (
-      <main className={s.wrap} style={{ maxWidth: 380 }}>
+      <main className={s.wrap} style={{ maxWidth: 400 }}>
         <h1>Tablero</h1>
-        <form className={s.card} onSubmit={async (e) => { e.preventDefault(); const { error } = await supabase!.auth.signInWithPassword({ email: EMAIL, password: clave }); setError(error ? 'Contraseña incorrecta.' : ''); }}>
+        <form className={s.panel} onSubmit={async (e) => { e.preventDefault(); const { error } = await supabase!.auth.signInWithPassword({ email: EMAIL, password: clave }); setError(error ? 'Contraseña incorrecta.' : ''); }}>
           <input type="email" autoComplete="username" value={EMAIL} readOnly hidden />
           <label className={s.field}>Contraseña<input type="password" autoComplete="current-password" required value={clave} onChange={(e) => setClave(e.target.value)} /></label>
           <button className={`${s.btn} ${s.primary}`}>Entrar</button>
@@ -123,22 +138,29 @@ export default function Admin() {
   const material = (i: number, k: string, v: string) => poner('materiales', materiales.map((m, j) => (j === i ? { ...m, [k]: v } : m)));
   const comision = (p: Row) => (Number(p.mano_obra) * Number(p.comision_pct)) / 100;
   const nombrePro = (id: number) => pros.find((p) => p.id === id)?.nombre ?? 'Sin asignar';
-  const lista = vista === 'pedidos'
-    ? pedidos.filter((p) => !filtro || p.estado === filtro)
-    : prosFiltrados;
+  const lista = pedidos.filter((p) => !filtro || p.estado === filtro);
+
+  const estados = vista === 'pedidos' ? ESTADOS : CONTACTO;
+  const colores = vista === 'pedidos' ? COLOR_PEDIDO : COLORES;
+  const base: Row[] = vista === 'pedidos' ? pedidos : pros;
+  const campoEstado = vista === 'pedidos' ? 'estado' : 'estado_contacto';
+  const tinte = (c: string) => ({ '--estado': c } as React.CSSProperties);
 
   return (
     <main className={s.wrap}>
-      <div className={s.row} style={{ justifyContent: 'space-between' }}>
-        <h1>Tablero</h1>
+      <header className={s.header}>
+        <div>
+          <h1>Panel de gestión</h1>
+          <p>Reparaciones Simples del Hogar · San Luis</p>
+        </div>
         <div className={s.row}>
           <button className={s.btn} onClick={() => setNueva(nueva ? null : { a: '', b: '', aviso: '' })}>Cambiar contraseña</button>
           <button className={s.btn} onClick={() => supabase!.auth.signOut()}>Salir</button>
         </div>
-      </div>
+      </header>
       {error && <p className={s.error}>{error}</p>}
       {nueva && (
-        <form className={s.card} onSubmit={cambiarClave} style={{ maxWidth: 380 }}>
+        <form className={s.panel} onSubmit={cambiarClave} style={{ maxWidth: 380 }}>
           <p>Es la misma cuenta que usás en MiQuipu: cambia en los dos lados.</p>
           <label className={s.field}>Contraseña nueva<input type="password" autoComplete="new-password" minLength={8} required value={nueva.a} onChange={(e) => setNueva({ ...nueva, a: e.target.value })} /></label>
           <label className={s.field}>Repetila<input type="password" autoComplete="new-password" minLength={8} required value={nueva.b} onChange={(e) => setNueva({ ...nueva, b: e.target.value })} /></label>
@@ -146,34 +168,33 @@ export default function Admin() {
           {nueva.aviso && <p>{nueva.aviso}</p>}
         </form>
       )}
-      <div className={s.row}>
-        {(['pedidos', 'pros', 'mapa'] as const).map((v) => (
-          <button key={v} className={`${s.btn} ${vista === v ? s.active : ''}`} onClick={() => { setVista(v); setEdit(null); setFiltro(''); }}>
-            {v === 'pedidos' ? `Trabajos (${pedidos.length})` : v === 'pros' ? `Profesionales (${pros.length})` : 'Mapa'}
-          </button>
+      <nav className={s.nav}>
+        {([['pros', `Profesionales (${pros.length})`], ['pedidos', `Trabajos (${pedidos.length})`], ['mapa', 'Mapa'], ['blog', 'Visitas del blog']] as const).map(([v, t]) => (
+          <button key={v} className={`${s.navItem} ${vista === v ? s.navOn : ''}`} onClick={() => { setVista(v); setEdit(null); setFiltro(''); }}>{t}</button>
         ))}
-        <button className={`${s.btn} ${s.primary}`} onClick={() => setEdit(vista === 'pedidos' ? { cliente_nombre: '', problema: '', estado: 'Nuevo', comision_pct: 10, materiales: [] } : { nombre: '', estado_contacto: 'Sin contactar' })}>+ Nuevo</button>
-      </div>
+      </nav>
 
-      {edit ? (
-        <form className={s.card} onSubmit={guardar}>
-          <h2>{edit.id ? (vista === 'pedidos' ? `Trabajo #${edit.id}` : edit.nombre) : 'Nuevo'}</h2>
-          {vista === 'pedidos' && (
-            <label className={s.field}>Profesional asignado
-              <select value={edit.profesional_id ?? ''} onChange={(e) => poner('profesional_id', e.target.value ? Number(e.target.value) : null)}>
-                <option value="">Sin asignar</option>
-                {pros.map((p) => <option key={p.id} value={p.id}>{p.nombre} ({p.rubro})</option>)}
-              </select>
-            </label>
-          )}
+      {vista === 'blog' ? <Visitas /> : edit ? (
+        <form style={{ display: 'flex', flexDirection: 'column', gap: 14 }} onSubmit={guardar}>
+          <div className={s.panel}>
+            <h2>{edit.id ? (vista === 'pedidos' ? `Trabajo #${edit.id}` : edit.nombre) : vista === 'pedidos' ? 'Nuevo trabajo' : 'Nuevo profesional'}</h2>
+            {vista === 'pedidos' && (
+              <label className={s.field}>Profesional asignado
+                <select value={edit.profesional_id ?? ''} onChange={(e) => poner('profesional_id', e.target.value ? Number(e.target.value) : null)}>
+                  <option value="">Sin asignar</option>
+                  {pros.map((p) => <option key={p.id} value={p.id}>{p.nombre} ({p.rubro})</option>)}
+                </select>
+              </label>
+            )}
+          </div>
           {secciones.map(([titulo, campos]) => (
-            <fieldset key={titulo} style={{ border: 0, padding: 0, margin: '8px 0' }}>
-              <h3 style={{ marginBottom: 8 }}>{titulo}</h3>
-              <div className={s.grid}>{campos.map((c) => <label key={c.k} className={s.field}>{c.t}{input(c)}</label>)}</div>
-            </fieldset>
+            <section key={titulo} className={s.panel}>
+              <h3>{titulo}</h3>
+              <div className={s.fields}>{campos.map((c) => <label key={c.k} className={s.field}>{c.t}{input(c)}</label>)}</div>
+            </section>
           ))}
           {vista === 'pedidos' && (
-            <>
+            <section className={s.panel}>
               <h3>Materiales</h3>
               {materiales.map((m, i) => (
                 <div key={i} className={s.row} style={{ flexWrap: 'nowrap' }}>
@@ -183,44 +204,89 @@ export default function Admin() {
                   <button type="button" className={s.btn} aria-label="Quitar material" onClick={() => poner('materiales', materiales.filter((_, j) => j !== i))}>×</button>
                 </div>
               ))}
-              <button type="button" className={s.btn} onClick={() => poner('materiales', [...materiales, { item: '', cantidad: 1, precio: '' }])}>+ Material</button>
+              <div><button type="button" className={s.btn} onClick={() => poner('materiales', [...materiales, { item: '', cantidad: 1, precio: '' }])}>+ Material</button></div>
               <p>Materiales {plata(totalMat)} · Total cliente {plata(Number(edit.mano_obra) + totalMat)} · Saldo {plata(Number(edit.mano_obra) + totalMat - Number(edit.sena))} · <strong>Tu comisión {plata(comision(edit))}</strong></p>
-            </>
+            </section>
           )}
-          <div className={s.row}>
+          <div className={s.saveBar}>
             <button className={`${s.btn} ${s.primary}`}>Guardar</button>
-            <button type="button" className={s.btn} onClick={() => setEdit(null)}>Cancelar</button>
+            <button type="button" className={s.btn} onClick={() => setEdit(null)}>Volver sin guardar</button>
           </div>
         </form>
       ) : (
         <>
-          <div className={s.row}>
-            <select aria-label="Filtrar por estado" value={filtro} onChange={(e) => setFiltro(e.target.value)} style={{ maxWidth: 260 }}>
-              <option value="">Todos los estados</option>
-              {(vista === 'pedidos' ? ESTADOS : CONTACTO).map((o) => <option key={o}>{o}</option>)}
-            </select>
-            {vista !== 'pedidos' && <input aria-label="Buscar" placeholder="Buscar nombre, rubro o zona" value={buscar} onChange={(e) => setBuscar(e.target.value)} style={{ maxWidth: 300 }} />}
-          </div>
-          {vista === 'pedidos' && <p>Comisión por cobrar: <strong>{plata(pedidos.filter((p) => ['Aprobado', 'En obra', 'Finalizado', 'Cerrado'].includes(p.estado) && !p.comision_cobrada).reduce((t, p) => t + comision(p), 0))}</strong></p>}
-          {vista === 'mapa' ? (
-            <>
-              <div className={s.row}>
-                {Object.entries(COLORES).map(([estado, color]) => <span key={estado} className={s.tag} style={{ color }}>● {estado}</span>)}
-              </div>
-              <p style={{ margin: 0 }}>{prosFiltrados.filter((p) => p.lat != null).length} en el mapa · {prosFiltrados.filter((p) => p.lat == null).length} sin dirección publicada</p>
-              <Mapa pros={prosFiltrados as any} onAbrir={(p) => { setVista('pros'); setEdit(p); }} />
-            </>
-          ) : (
-          <div className={s.grid}>
-            {lista.map((r) => (
-              <button key={r.id} className={s.card} onClick={() => setEdit(r)}>
-                <span className={s.tag}>{vista === 'pedidos' ? r.estado : r.estado_contacto}</span>
-                <strong>{vista === 'pedidos' ? `#${r.id} ${r.problema}` : r.nombre}</strong>
-                <span>{vista === 'pedidos' ? `${r.cliente_nombre} · ${nombrePro(r.profesional_id)}` : `${r.rubro} · ${r.zona} · ${r.telefono}`}</span>
+          <div className={s.chips}>
+            <button className={`${s.chip} ${!filtro ? s.chipOn : ''}`} onClick={() => setFiltro('')}>Todos <b>{base.length}</b></button>
+            {estados.map((e) => (
+              <button key={e} className={`${s.chip} ${filtro === e ? s.chipOn : ''}`} onClick={() => setFiltro(filtro === e ? '' : e)}>
+                <i style={{ background: colores[e] }} />{e} <b>{base.filter((f) => f[campoEstado] === e).length}</b>
               </button>
             ))}
-            {!lista.length && <p>No hay nada para mostrar todavía.</p>}
           </div>
+          <div className={s.toolbar}>
+            {vista !== 'pedidos' && (
+              <>
+                <input aria-label="Buscar" placeholder="Buscar nombre o teléfono" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+                <select aria-label="Rubro" value={rubro} onChange={(e) => setRubro(e.target.value)}><option value="">Todos los rubros</option>{opciones(pros, 'rubro').map((o) => <option key={o}>{o}</option>)}</select>
+                <select aria-label="Zona" value={zona} onChange={(e) => setZona(e.target.value)}><option value="">Todas las zonas</option>{opciones(pros, 'zona').map((o) => <option key={o}>{o}</option>)}</select>
+              </>
+            )}
+            {vista !== 'mapa' && <button className={`${s.btn} ${s.primary}`} onClick={() => setEdit(vista === 'pedidos' ? { cliente_nombre: '', problema: '', estado: 'Nuevo', comision_pct: 10, materiales: [] } : { nombre: '', estado_contacto: 'Sin contactar' })}>+ Nuevo {vista === 'pedidos' ? 'trabajo' : 'profesional'}</button>}
+          </div>
+
+          {vista === 'mapa' ? (
+            <>
+              <p className={s.muted}>{prosFiltrados.filter((p) => p.lat != null).length} en el mapa · {prosFiltrados.filter((p) => p.lat == null).length} sin dirección publicada</p>
+              <Mapa pros={prosFiltrados as any} onAbrir={(p) => { setVista('pros'); setEdit(p); }} />
+            </>
+          ) : vista === 'pedidos' ? (
+            <>
+              <div className={s.kpis}>
+                <div className={s.kpi}><small>Comisión por cobrar</small><b>{plata(pedidos.filter((p) => ['Aprobado', 'En obra', 'Finalizado', 'Cerrado'].includes(p.estado) && !p.comision_cobrada).reduce((t, p) => t + comision(p), 0))}</b></div>
+              </div>
+              <div className={s.grid}>
+                {(lista as Row[]).map((r) => (
+                  <article key={r.id} className={s.card} style={tinte(COLOR_PEDIDO[r.estado])}>
+                    <span className={s.badge}>{r.estado}{r.urgencia === 'Alta' ? ' · Urgente' : ''}</span>
+                    <strong>#{r.id} {r.problema}</strong>
+                    <span className={s.muted}>Cliente: {r.cliente_nombre}<br />Profesional: {nombrePro(r.profesional_id)}</span>
+                    <div className={s.acciones}>
+                      {whatsapp(r.cliente_telefono) && <a className={`${s.btn} ${s.wa}`} href={whatsapp(r.cliente_telefono)} target="_blank" rel="noopener">WhatsApp</a>}
+                      <button className={s.btn} onClick={() => setEdit(r)}>Ver trabajo</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {!lista.length && <p className={s.empty}>No hay trabajos en este estado todavía.</p>}
+            </>
+          ) : (
+            <>
+              <div className={s.grid}>
+                {prosFiltrados.map((r) => (
+                  <article key={r.id} className={s.card} style={tinte(COLORES[r.estado_contacto])}>
+                    <div className={s.cardTop}>
+                      {r.foto_url ? <img className={s.avatar} src={r.foto_url} alt="" /> : <span className={s.avatar} aria-hidden="true">{String(r.nombre).slice(0, 2).toUpperCase()}</span>}
+                      <div>
+                        <strong>{r.nombre}</strong>
+                        <span className={s.muted}>{r.rubro} · {r.zona}</span>
+                      </div>
+                    </div>
+                    <div className={s.row} style={{ justifyContent: 'space-between' }}>
+                      <span className={s.badge}>{r.estado_contacto}</span>
+                      {r.google_puntaje ? <span className={s.stars}>★ {Number(r.google_puntaje).toFixed(1)} · {r.google_resenas ?? 0} reseñas</span> : <span className={s.muted}>Sin reseñas</span>}
+                    </div>
+                    <span className={s.muted}>{r.telefono || 'Sin teléfono'}</span>
+                    {r.notas && <span className={s.notas}>{r.notas}</span>}
+                    <div className={s.acciones}>
+                      {whatsapp(r.telefono) && <a className={`${s.btn} ${s.wa}`} href={whatsapp(r.telefono)} target="_blank" rel="noopener">WhatsApp</a>}
+                      {r.google_url && <a className={s.btn} href={r.google_url} target="_blank" rel="noopener">Maps</a>}
+                      <button className={s.btn} onClick={() => setEdit(r)}>Ficha</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {!prosFiltrados.length && <p className={s.empty}>No hay profesionales con esos filtros.</p>}
+            </>
           )}
         </>
       )}
