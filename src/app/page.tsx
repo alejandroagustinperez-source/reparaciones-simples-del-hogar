@@ -880,7 +880,6 @@ export default function HomePage() {
           <div className={styles.statsRow} data-reveal>
             <div className={styles.stat}><b data-count="1989" suppressHydrationWarning>1.989</b><span>problemas resueltos esta semana</span></div>
             <div className={styles.stat}><b data-count="342" suppressHydrationWarning>342</b><span>reseñas, promedio 4.8</span></div>
-            <div className={styles.stat}><b data-count="1200" data-prefix="+" suppressHydrationWarning>+1.200</b><span>personas con el ebook</span></div>
           </div>
         </div>
       </section>
@@ -894,7 +893,7 @@ export default function HomePage() {
             </h2>
             <p className={styles.ebookSubtitle}>Arreglalo vos en minutos</p>
             <p className={styles.ebookDesc}>
-              La guía completa de electricidad, plomería, gas y humedad. Sin experiencia previa. +1.200 personas ya la tienen.
+              La guía completa de electricidad, plomería, gas y humedad. Sin experiencia previa.
             </p>
             <ul className={styles.ebookBenefits}>
               <li className={styles.ebookBenefit}><strong>✓</strong> Pasos simples explicados con fotos</li>
@@ -902,9 +901,7 @@ export default function HomePage() {
               <li className={styles.ebookBenefit}><strong>✓</strong> Acceso inmediato en PDF y mobile</li>
             </ul>
             <div className={styles.ebookPrice}>
-              <span className={styles.priceOriginal}>$5.999</span>
               <span className={styles.priceCurrent}>$2.999</span>
-              <span className={styles.discountBadge}>-50%</span>
             </div>
             <a
               href={process.env.NEXT_PUBLIC_HOTMART_URL || '#'}
