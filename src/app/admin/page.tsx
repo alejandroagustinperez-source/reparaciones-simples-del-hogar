@@ -8,7 +8,10 @@ type Row = Record<string, any>;
 type Campo = { k: string; t: string; tipo?: 'text' | 'number' | 'date' | 'datetime-local' | 'area' | 'check' | 'select' | 'puntos' | 'sino'; op?: string[] };
 
 const ESTADOS = ['Nuevo', 'Contactado', 'Visita', 'Presupuesto enviado', 'Aprobado', 'Rechazado', 'En obra', 'Finalizado', 'Cerrado', 'Cancelado'];
-const CONTACTO = ['Sin contactar', 'Mensaje enviado', 'Respondió', 'Entrevista coordinada', 'Aceptó', 'No le interesa', 'No tiene WhatsApp'];
+const CONTACTO = ['Sin contactar', 'Contactado', 'Respondió', 'Entrevista coordinada', 'Aceptó', 'No le interesa', 'No tiene WhatsApp'];
+
+// El tablero tiene un solo usuario: en la pantalla de ingreso solo se pide la contraseña.
+const EMAIL = 'alejandro.agustin.perez@gmail.com';
 
 const PEDIDO: [string, Campo[]][] = [
   ['Pedido', [{ k: 'estado', t: 'Estado', tipo: 'select', op: ESTADOS }, { k: 'urgencia', t: 'Urgencia', tipo: 'select', op: ['Normal', 'Alta'] }, { k: 'cliente_nombre', t: 'Cliente' }, { k: 'cliente_telefono', t: 'Teléfono' }, { k: 'direccion', t: 'Dirección' }, { k: 'zona', t: 'Zona' }, { k: 'problema', t: 'Problema', tipo: 'area' }, { k: 'cuando', t: 'Cuándo le queda bien' }, { k: 'visita', t: 'Visita', tipo: 'datetime-local' }]],
@@ -30,7 +33,7 @@ const local = (v: string) => { const d = new Date(v); return new Date(d.getTime(
 
 export default function Admin() {
   const [sesion, setSesion] = useState<boolean | null>(null);
-  const [email, setEmail] = useState('');
+  const [nueva, setNueva] = useState<{ a: string; b: string; aviso: string } | null>(null);
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
   const [vista, setVista] = useState<'pedidos' | 'pros'>('pedidos');
@@ -65,8 +68,8 @@ export default function Admin() {
     return (
       <main className={s.wrap} style={{ maxWidth: 380 }}>
         <h1>Tablero</h1>
-        <form className={s.card} onSubmit={async (e) => { e.preventDefault(); const { error } = await supabase!.auth.signInWithPassword({ email, password: clave }); setError(error ? 'Email o contraseña incorrectos.' : ''); }}>
-          <label className={s.field}>Email<input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <form className={s.card} onSubmit={async (e) => { e.preventDefault(); const { error } = await supabase!.auth.signInWithPassword({ email: EMAIL, password: clave }); setError(error ? 'Contraseña incorrecta.' : ''); }}>
+          <input type="email" autoComplete="username" value={EMAIL} readOnly hidden />
           <label className={s.field}>Contraseña<input type="password" autoComplete="current-password" required value={clave} onChange={(e) => setClave(e.target.value)} /></label>
           <button className={`${s.btn} ${s.primary}`}>Entrar</button>
           {error && <p className={s.error}>{error}</p>}
@@ -74,6 +77,14 @@ export default function Admin() {
       </main>
     );
   }
+
+  const cambiarClave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { a, b } = nueva!;
+    if (a !== b) return setNueva({ a, b, aviso: 'Las dos contraseñas no coinciden.' });
+    const { error } = await supabase!.auth.updateUser({ password: a });
+    setNueva({ a: '', b: '', aviso: error ? `No se pudo cambiar: ${error.message}` : 'Contraseña cambiada. Desde ahora entrás con la nueva.' });
+  };
 
   const tabla = vista === 'pedidos' ? 'rs_pedidos' : 'rs_profesionales';
   const secciones = vista === 'pedidos' ? PEDIDO : PRO;
@@ -115,9 +126,21 @@ export default function Admin() {
     <main className={s.wrap}>
       <div className={s.row} style={{ justifyContent: 'space-between' }}>
         <h1>Tablero</h1>
-        <button className={s.btn} onClick={() => supabase!.auth.signOut()}>Salir</button>
+        <div className={s.row}>
+          <button className={s.btn} onClick={() => setNueva(nueva ? null : { a: '', b: '', aviso: '' })}>Cambiar contraseña</button>
+          <button className={s.btn} onClick={() => supabase!.auth.signOut()}>Salir</button>
+        </div>
       </div>
       {error && <p className={s.error}>{error}</p>}
+      {nueva && (
+        <form className={s.card} onSubmit={cambiarClave} style={{ maxWidth: 380 }}>
+          <p>Es la misma cuenta que usás en MiQuipu: cambia en los dos lados.</p>
+          <label className={s.field}>Contraseña nueva<input type="password" autoComplete="new-password" minLength={8} required value={nueva.a} onChange={(e) => setNueva({ ...nueva, a: e.target.value })} /></label>
+          <label className={s.field}>Repetila<input type="password" autoComplete="new-password" minLength={8} required value={nueva.b} onChange={(e) => setNueva({ ...nueva, b: e.target.value })} /></label>
+          <button className={`${s.btn} ${s.primary}`}>Guardar contraseña</button>
+          {nueva.aviso && <p>{nueva.aviso}</p>}
+        </form>
+      )}
       <div className={s.row}>
         {(['pedidos', 'pros'] as const).map((v) => (
           <button key={v} className={`${s.btn} ${vista === v ? s.active : ''}`} onClick={() => { setVista(v); setEdit(null); setFiltro(''); }}>
