@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import s from './admin.module.css';
+import Mapa, { COLORES } from './Mapa';
 
 type Row = Record<string, any>;
-type Campo = { k: string; t: string; tipo?: 'text' | 'number' | 'date' | 'datetime-local' | 'area' | 'check' | 'select' | 'puntos' | 'sino'; op?: string[] };
+type Campo = { k: string; t: string; tipo?: 'text' | 'number' | 'geo' | 'date' | 'datetime-local' | 'area' | 'check' | 'select' | 'puntos' | 'sino'; op?: string[] };
 
 const ESTADOS = ['Nuevo', 'Contactado', 'Visita', 'Presupuesto enviado', 'Aprobado', 'Rechazado', 'En obra', 'Finalizado', 'Cerrado', 'Cancelado'];
 const CONTACTO = ['Sin contactar', 'Contactado', 'Respondió', 'Entrevista coordinada', 'Aceptó', 'No le interesa', 'No tiene WhatsApp'];
@@ -23,7 +24,7 @@ const PEDIDO: [string, Campo[]][] = [
 ];
 
 const PRO: [string, Campo[]][] = [
-  ['Datos', [{ k: 'nombre', t: 'Nombre' }, { k: 'rubro', t: 'Rubro' }, { k: 'telefono', t: 'Teléfono' }, { k: 'zona', t: 'Zona' }, { k: 'direccion', t: 'Dirección' }, { k: 'dni_cuit', t: 'DNI o CUIT' }, { k: 'matricula', t: 'Matrícula' }, { k: 'matricula_verificada', t: 'Matrícula verificada', tipo: 'check' }, { k: 'disponibilidad', t: 'Disponibilidad' }]],
+  ['Datos', [{ k: 'nombre', t: 'Nombre' }, { k: 'rubro', t: 'Rubro' }, { k: 'telefono', t: 'Teléfono' }, { k: 'zona', t: 'Zona' }, { k: 'direccion', t: 'Dirección' }, { k: 'lat', t: 'Ubicación en el mapa (lat, lng)', tipo: 'geo' }, { k: 'dni_cuit', t: 'DNI o CUIT' }, { k: 'matricula', t: 'Matrícula' }, { k: 'matricula_verificada', t: 'Matrícula verificada', tipo: 'check' }, { k: 'disponibilidad', t: 'Disponibilidad' }]],
   ['Contacto', [{ k: 'estado_contacto', t: 'Estado', tipo: 'select', op: CONTACTO }, { k: 'fecha_contacto', t: 'Fecha del mensaje', tipo: 'date' }, { k: 'entrevista', t: 'Entrevista', tipo: 'datetime-local' }, { k: 'notas', t: 'Notas', tipo: 'area' }]],
   ['Ficha pública', [{ k: 'foto_url', t: 'Enlace a la foto' }, { k: 'google_url', t: 'Enlace de Google Maps' }, { k: 'google_puntaje', t: 'Puntaje en Google', tipo: 'number' }, { k: 'google_resenas', t: 'Cantidad de reseñas', tipo: 'number' }, { k: 'autoriza_publicar', t: 'Autorizó publicar sus datos', tipo: 'check' }, { k: 'publicado', t: 'Publicar en la página', tipo: 'check' }]],
 ];
@@ -36,7 +37,7 @@ export default function Admin() {
   const [nueva, setNueva] = useState<{ a: string; b: string; aviso: string } | null>(null);
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
-  const [vista, setVista] = useState<'pedidos' | 'pros'>('pedidos');
+  const [vista, setVista] = useState<'pedidos' | 'pros' | 'mapa'>('pedidos');
   const [pedidos, setPedidos] = useState<Row[]>([]);
   const [pros, setPros] = useState<Row[]>([]);
   const [edit, setEdit] = useState<Row | null>(null);
@@ -61,6 +62,8 @@ export default function Admin() {
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => { if (sesion) cargar(); }, [sesion, cargar]);
+
+  const prosFiltrados = useMemo(() => pros.filter((p) => (!filtro || p.estado_contacto === filtro) && `${p.nombre} ${p.rubro} ${p.zona}`.toLowerCase().includes(buscar.toLowerCase())), [pros, filtro, buscar]);
 
   if (!supabase) return <main className={s.wrap}><h1>Tablero</h1><p>Falta conectar la base de datos.</p></main>;
 
@@ -109,6 +112,8 @@ export default function Admin() {
     if (c.tipo === 'puntos') return <select value={v ?? ''} onChange={(e) => poner(c.k, e.target.value ? Number(e.target.value) : null)}><option value="">Sin puntuar</option>{[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}</select>;
     if (c.tipo === 'area') return <textarea rows={2} value={v ?? ''} onChange={(e) => poner(c.k, e.target.value)} />;
     if (c.tipo === 'datetime-local') return <input type="datetime-local" value={v ? local(v) : ''} onChange={(e) => poner(c.k, e.target.value ? new Date(e.target.value).toISOString() : null)} />;
+    // Se pega tal cual lo copia Google Maps: "-33.2976, -66.3096".
+    if (c.tipo === 'geo') return <input key={edit!.id ?? 'nuevo'} placeholder="-33.2976, -66.3096" defaultValue={edit!.lat != null ? `${edit!.lat}, ${edit!.lng}` : ''} onChange={(e) => { const m = e.target.value.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/); setEdit({ ...edit!, lat: m ? Number(m[1]) : null, lng: m ? Number(m[2]) : null }); }} />;
     if (c.tipo === 'number') return <input type="number" step="any" min="0" value={v ?? ''} onChange={(e) => poner(c.k, e.target.value === '' ? (['mano_obra', 'sena', 'comision_pct'].includes(c.k) ? 0 : null) : Number(e.target.value))} />;
     return <input type={c.tipo ?? 'text'} required={c.k === 'nombre' || c.k === 'cliente_nombre'} value={v ?? ''} onChange={(e) => poner(c.k, e.target.value || (c.tipo === 'date' ? null : ''))} />;
   };
@@ -120,7 +125,7 @@ export default function Admin() {
   const nombrePro = (id: number) => pros.find((p) => p.id === id)?.nombre ?? 'Sin asignar';
   const lista = vista === 'pedidos'
     ? pedidos.filter((p) => !filtro || p.estado === filtro)
-    : pros.filter((p) => (!filtro || p.estado_contacto === filtro) && `${p.nombre} ${p.rubro} ${p.zona}`.toLowerCase().includes(buscar.toLowerCase()));
+    : prosFiltrados;
 
   return (
     <main className={s.wrap}>
@@ -142,9 +147,9 @@ export default function Admin() {
         </form>
       )}
       <div className={s.row}>
-        {(['pedidos', 'pros'] as const).map((v) => (
+        {(['pedidos', 'pros', 'mapa'] as const).map((v) => (
           <button key={v} className={`${s.btn} ${vista === v ? s.active : ''}`} onClick={() => { setVista(v); setEdit(null); setFiltro(''); }}>
-            {v === 'pedidos' ? `Trabajos (${pedidos.length})` : `Profesionales (${pros.length})`}
+            {v === 'pedidos' ? `Trabajos (${pedidos.length})` : v === 'pros' ? `Profesionales (${pros.length})` : 'Mapa'}
           </button>
         ))}
         <button className={`${s.btn} ${s.primary}`} onClick={() => setEdit(vista === 'pedidos' ? { cliente_nombre: '', problema: '', estado: 'Nuevo', comision_pct: 10, materiales: [] } : { nombre: '', estado_contacto: 'Sin contactar' })}>+ Nuevo</button>
@@ -194,9 +199,18 @@ export default function Admin() {
               <option value="">Todos los estados</option>
               {(vista === 'pedidos' ? ESTADOS : CONTACTO).map((o) => <option key={o}>{o}</option>)}
             </select>
-            {vista === 'pros' && <input aria-label="Buscar" placeholder="Buscar nombre, rubro o zona" value={buscar} onChange={(e) => setBuscar(e.target.value)} style={{ maxWidth: 300 }} />}
+            {vista !== 'pedidos' && <input aria-label="Buscar" placeholder="Buscar nombre, rubro o zona" value={buscar} onChange={(e) => setBuscar(e.target.value)} style={{ maxWidth: 300 }} />}
           </div>
           {vista === 'pedidos' && <p>Comisión por cobrar: <strong>{plata(pedidos.filter((p) => ['Aprobado', 'En obra', 'Finalizado', 'Cerrado'].includes(p.estado) && !p.comision_cobrada).reduce((t, p) => t + comision(p), 0))}</strong></p>}
+          {vista === 'mapa' ? (
+            <>
+              <div className={s.row}>
+                {Object.entries(COLORES).map(([estado, color]) => <span key={estado} className={s.tag} style={{ color }}>● {estado}</span>)}
+              </div>
+              <p style={{ margin: 0 }}>{prosFiltrados.filter((p) => p.lat != null).length} en el mapa · {prosFiltrados.filter((p) => p.lat == null).length} sin dirección publicada</p>
+              <Mapa pros={prosFiltrados as any} onAbrir={(p) => { setVista('pros'); setEdit(p); }} />
+            </>
+          ) : (
           <div className={s.grid}>
             {lista.map((r) => (
               <button key={r.id} className={s.card} onClick={() => setEdit(r)}>
@@ -207,6 +221,7 @@ export default function Admin() {
             ))}
             {!lista.length && <p>No hay nada para mostrar todavía.</p>}
           </div>
+          )}
         </>
       )}
     </main>

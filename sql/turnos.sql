@@ -30,6 +30,9 @@ create table if not exists public.rs_profesionales (
   creado timestamptz not null default now()
 );
 
+-- Ubicación para la pestaña Mapa del tablero (solo la ve el administrador).
+alter table public.rs_profesionales add column if not exists lat double precision, add column if not exists lng double precision;
+
 create table if not exists public.rs_pedidos (
   id bigint generated always as identity primary key,
   creado timestamptz not null default now(),
