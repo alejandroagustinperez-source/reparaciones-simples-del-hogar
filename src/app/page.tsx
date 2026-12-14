@@ -825,8 +825,8 @@ export default function HomePage() {
           <div className={styles.trustGrid}>
             <div className={styles.trustCard} data-reveal>
               <span className={styles.trustIcon}>🛡️</span>
-              <h3 className={styles.trustTitle}>Información verificada</h3>
-              <p className={styles.trustDesc}>Todas las guías son revisadas por profesionales matriculados</p>
+              <h3 className={styles.trustTitle}>Guías claras</h3>
+              <p className={styles.trustDesc}>Explicadas paso a paso y en lenguaje simple</p>
             </div>
             <div className={styles.trustCard} data-reveal>
               <span className={styles.trustIcon}>⚡</span>
@@ -836,7 +836,7 @@ export default function HomePage() {
             <div className={styles.trustCard} data-reveal>
               <span className={styles.trustIcon}>📍</span>
               <h3 className={styles.trustTitle}>Profesionales cerca tuyo</h3>
-              <p className={styles.trustDesc}>Conectamos con matriculados de tu zona cuando lo necesitás</p>
+              <p className={styles.trustDesc}>Conectamos con profesionales de tu zona cuando lo necesitás</p>
             </div>
           </div>
           <div className={styles.statsRow} data-reveal>
