@@ -69,7 +69,7 @@ export default function PrivacidadPage() {
           <h2 className={styles.sectionTitle}>Cookies</h2>
           <p>
             Este sitio utiliza cookies de Google AdSense y Google Analytics para
-            personalizar anuncios y analizar el tráfico. Podés desactivar las
+            personalizar anuncios y analizar el tráfico. Usamos Microsoft Clarity, que usa cookies, para ver cómo se usa el sitio (páginas visitadas, toques y desplazamiento) y mejorarlo. Podés desactivar las
             cookies desde la configuración de tu navegador en cualquier momento.
           </p>
         </div>
