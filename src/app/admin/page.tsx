@@ -5,9 +5,10 @@ import { supabase } from '@/lib/supabase';
 import s from './admin.module.css';
 import Mapa, { COLORES } from './Mapa';
 import Visitas from './Visitas';
+import Agenda from './Agenda';
 
 type Row = Record<string, any>;
-type Campo = { k: string; t: string; tipo?: 'text' | 'number' | 'geo' | 'date' | 'datetime-local' | 'area' | 'check' | 'select' | 'puntos' | 'sino'; op?: string[] };
+type Campo = { k: string; t: string; tipo?: 'text' | 'number' | 'geo' | 'date' | 'time' | 'datetime-local' | 'area' | 'check' | 'select' | 'puntos' | 'sino'; op?: string[] };
 
 const ESTADOS = ['Nuevo', 'Contactado', 'Visita', 'Presupuesto enviado', 'Aprobado', 'Rechazado', 'En obra', 'Finalizado', 'Cerrado', 'Cancelado'];
 const CONTACTO = ['Sin contactar', 'Contactado', 'Respondió', 'Entrevista coordinada', 'Aceptó', 'No le interesa', 'No tiene WhatsApp'];
@@ -26,6 +27,7 @@ const PEDIDO: [string, Campo[]][] = [
 
 const PRO: [string, Campo[]][] = [
   ['Datos', [{ k: 'nombre', t: 'Nombre' }, { k: 'rubro', t: 'Rubro' }, { k: 'telefono', t: 'Teléfono' }, { k: 'zona', t: 'Zona' }, { k: 'direccion', t: 'Dirección' }, { k: 'lat', t: 'Ubicación en el mapa (lat, lng)', tipo: 'geo' }, { k: 'dni_cuit', t: 'DNI o CUIT' }, { k: 'matricula', t: 'Matrícula' }, { k: 'matricula_verificada', t: 'Matrícula verificada', tipo: 'check' }, { k: 'disponibilidad', t: 'Disponibilidad' }]],
+  ['Agenda', [{ k: 'agenda_tipo', t: 'Próximo paso', tipo: 'select', op: ['', 'Reunión confirmada', 'Reunión a confirmar', 'Escribirle', 'Esperar respuesta'] }, { k: 'agenda_fecha', t: 'Día', tipo: 'date' }, { k: 'agenda_hora', t: 'Hora', tipo: 'time' }, { k: 'agenda_nota', t: 'Detalle', tipo: 'area' }]],
   ['Contacto', [{ k: 'estado_contacto', t: 'Estado', tipo: 'select', op: CONTACTO }, { k: 'fecha_contacto', t: 'Fecha del mensaje', tipo: 'date' }, { k: 'entrevista', t: 'Entrevista', tipo: 'datetime-local' }, { k: 'notas', t: 'Notas', tipo: 'area' }]],
   ['Ficha pública', [{ k: 'foto_url', t: 'Enlace a la foto' }, { k: 'google_url', t: 'Enlace de Google Maps' }, { k: 'google_puntaje', t: 'Puntaje en Google', tipo: 'number' }, { k: 'google_resenas', t: 'Cantidad de reseñas', tipo: 'number' }, { k: 'autoriza_publicar', t: 'Autorizó publicar sus datos', tipo: 'check' }, { k: 'publicado', t: 'Publicar en la página', tipo: 'check' }]],
 ];
@@ -50,7 +52,7 @@ export default function Admin() {
   const [nueva, setNueva] = useState<{ a: string; b: string; aviso: string } | null>(null);
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
-  const [vista, setVista] = useState<'pedidos' | 'pros' | 'mapa' | 'blog'>('pros');
+  const [vista, setVista] = useState<'agenda' | 'pedidos' | 'pros' | 'mapa' | 'blog'>('agenda');
   const [pedidos, setPedidos] = useState<Row[]>([]);
   const [pros, setPros] = useState<Row[]>([]);
   const [edit, setEdit] = useState<Row | null>(null);
@@ -122,7 +124,7 @@ export default function Admin() {
   const input = (c: Campo) => {
     const v = edit![c.k];
     if (c.tipo === 'check') return <input type="checkbox" checked={!!v} onChange={(e) => poner(c.k, e.target.checked)} />;
-    if (c.tipo === 'select') return <select value={v ?? c.op![0]} onChange={(e) => poner(c.k, e.target.value)}>{c.op!.map((o) => <option key={o}>{o}</option>)}</select>;
+    if (c.tipo === 'select') return <select value={v ?? c.op![0]} onChange={(e) => poner(c.k, e.target.value)}>{c.op!.map((o) => <option key={o} value={o}>{o || 'Sin agendar'}</option>)}</select>;
     if (c.tipo === 'sino') return <select value={v == null ? '' : v ? '1' : '0'} onChange={(e) => poner(c.k, e.target.value === '' ? null : e.target.value === '1')}><option value="">Sin dato</option><option value="1">Sí</option><option value="0">No</option></select>;
     if (c.tipo === 'puntos') return <select value={v ?? ''} onChange={(e) => poner(c.k, e.target.value ? Number(e.target.value) : null)}><option value="">Sin puntuar</option>{[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}</select>;
     if (c.tipo === 'area') return <textarea rows={2} value={v ?? ''} onChange={(e) => poner(c.k, e.target.value)} />;
@@ -130,7 +132,7 @@ export default function Admin() {
     // Se pega tal cual lo copia Google Maps: "-33.2976, -66.3096".
     if (c.tipo === 'geo') return <input key={edit!.id ?? 'nuevo'} placeholder="-33.2976, -66.3096" defaultValue={edit!.lat != null ? `${edit!.lat}, ${edit!.lng}` : ''} onChange={(e) => { const m = e.target.value.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/); setEdit({ ...edit!, lat: m ? Number(m[1]) : null, lng: m ? Number(m[2]) : null }); }} />;
     if (c.tipo === 'number') return <input type="number" step="any" min="0" value={v ?? ''} onChange={(e) => poner(c.k, e.target.value === '' ? (['mano_obra', 'sena', 'comision_pct'].includes(c.k) ? 0 : null) : Number(e.target.value))} />;
-    return <input type={c.tipo ?? 'text'} required={c.k === 'nombre' || c.k === 'cliente_nombre'} value={v ?? ''} onChange={(e) => poner(c.k, e.target.value || (c.tipo === 'date' ? null : ''))} />;
+    return <input type={c.tipo ?? 'text'} required={c.k === 'nombre' || c.k === 'cliente_nombre'} value={v ?? ''} onChange={(e) => poner(c.k, e.target.value || (c.tipo === 'date' || c.tipo === 'time' ? null : ''))} />;
   };
 
   const materiales: Row[] = edit?.materiales ?? [];
@@ -169,7 +171,7 @@ export default function Admin() {
         </form>
       )}
       <nav className={s.nav}>
-        {([['pros', `Profesionales (${pros.length})`], ['pedidos', `Trabajos (${pedidos.length})`], ['mapa', 'Mapa'], ['blog', 'Visitas del blog']] as const).map(([v, t]) => (
+        {([['agenda', `Agenda (${pros.filter((p) => p.agenda_tipo).length})`], ['pros', `Profesionales (${pros.length})`], ['pedidos', `Trabajos (${pedidos.length})`], ['mapa', 'Mapa'], ['blog', 'Visitas del blog']] as const).map(([v, t]) => (
           <button key={v} className={`${s.navItem} ${vista === v ? s.navOn : ''}`} onClick={() => { setVista(v); setEdit(null); setFiltro(''); }}>{t}</button>
         ))}
       </nav>
@@ -213,6 +215,13 @@ export default function Admin() {
             <button type="button" className={s.btn} onClick={() => setEdit(null)}>Volver sin guardar</button>
           </div>
         </form>
+      ) : vista === 'agenda' ? (
+        <Agenda pros={pros} whatsapp={whatsapp} onAbrir={(p) => { setVista('pros'); setEdit(p); }} onListo={async (p) => {
+          if (!window.confirm(`¿Sacar de la agenda a ${p.nombre}?`)) return;
+          const { error } = await supabase!.from('rs_profesionales').update({ agenda_tipo: null, agenda_fecha: null, agenda_hora: null, agenda_nota: null }).eq('id', p.id);
+          if (error) return setError(error.message);
+          cargar();
+        }} />
       ) : (
         <>
           <div className={s.chips}>
