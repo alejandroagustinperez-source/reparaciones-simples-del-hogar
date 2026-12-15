@@ -155,13 +155,12 @@ export default function Agenda(props: Props) {
                     <span style={{ display: 'flex', gap: 3, flexWrap: 'wrap', justifyContent: 'center' }}>
                       {Array.from({ length: conf }).map((_, k) => <i key={'c' + k} style={{ width: 9, height: 9, borderRadius: 9, background: '#1d8a4a' }} />)}
                       {Array.from({ length: reu.length - conf }).map((_, k) => <i key={'p' + k} style={{ width: 9, height: 9, borderRadius: 9, background: '#e8760c' }} />)}
-                      {ev.length > reu.length && <i style={{ width: 9, height: 9, borderRadius: 9, background: '#1769c2' }} />}
                     </span>
                   </button>
                 );
               })}
             </div>
-            <p className={s.muted}>● verde: reunión confirmada · ● naranja: a confirmar · ● azul: para escribirle. Borde azul: hoy.</p>
+            <p className={s.muted}>Cada punto es una reunión: verde confirmada, naranja a confirmar. Borde azul: hoy. Los pendientes de escribirle no cuentan como reunión; los ves al tocar el día.</p>
           </section>
 
           <section className={s.panel}>
