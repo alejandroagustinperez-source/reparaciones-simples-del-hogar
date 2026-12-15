@@ -85,22 +85,13 @@ export default function Navbar() {
 
         <div className={styles.socialIcons}>
           <a
-            href="https://facebook.com"
+            href="https://www.facebook.com/ReparacionesSimplesdelHogar/"
             target="_blank"
             rel="noopener noreferrer"
             className={styles.socialIcon}
             aria-label="Facebook"
           >
             <FacebookIcon />
-          </a>
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.socialIcon}
-            aria-label="Instagram"
-          >
-            <InstagramIcon />
           </a>
         </div>
 
@@ -145,7 +136,7 @@ export default function Navbar() {
             )
           ))}
           <div className={styles.mobileSocial}>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className={styles.socialIcon}><FacebookIcon /></a>
+            <a href="https://www.facebook.com/ReparacionesSimplesdelHogar/" target="_blank" rel="noopener noreferrer" className={styles.socialIcon}><FacebookIcon /></a>
             <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className={styles.socialIcon}><InstagramIcon /></a>
           </div>
           <Link href="/" className={styles.mobileCta} onClick={closeMenu}>
