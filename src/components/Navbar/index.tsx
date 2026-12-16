@@ -93,6 +93,15 @@ export default function Navbar() {
           >
             <FacebookIcon />
           </a>
+          <a
+            href="https://www.instagram.com/reparaciones.simples.del.hogar/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.socialIcon}
+            aria-label="Instagram"
+          >
+            <InstagramIcon />
+          </a>
         </div>
 
         <Link href="/" className={styles.ctaButton}>
@@ -137,7 +146,7 @@ export default function Navbar() {
           ))}
           <div className={styles.mobileSocial}>
             <a href="https://www.facebook.com/ReparacionesSimplesdelHogar/" target="_blank" rel="noopener noreferrer" className={styles.socialIcon}><FacebookIcon /></a>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className={styles.socialIcon}><InstagramIcon /></a>
+            <a href="https://www.instagram.com/reparaciones.simples.del.hogar/" target="_blank" rel="noopener noreferrer" className={styles.socialIcon}><InstagramIcon /></a>
           </div>
           <Link href="/" className={styles.mobileCta} onClick={closeMenu}>
             ✨ Probar asistente IA
