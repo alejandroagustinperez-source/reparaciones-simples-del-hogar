@@ -27,7 +27,7 @@ const PEDIDO: [string, Campo[]][] = [
 
 const PRO: [string, Campo[]][] = [
   ['Datos', [{ k: 'nombre', t: 'Nombre' }, { k: 'rubro', t: 'Rubro' }, { k: 'telefono', t: 'Teléfono' }, { k: 'zona', t: 'Zona' }, { k: 'direccion', t: 'Dirección' }, { k: 'lat', t: 'Ubicación en el mapa (lat, lng)', tipo: 'geo' }, { k: 'dni_cuit', t: 'DNI o CUIT' }, { k: 'matricula', t: 'Matrícula' }, { k: 'matricula_verificada', t: 'Matrícula verificada', tipo: 'check' }, { k: 'disponibilidad', t: 'Disponibilidad' }]],
-  ['Agenda', [{ k: 'agenda_tipo', t: 'Próximo paso', tipo: 'select', op: ['', 'Reunión confirmada', 'Reunión a confirmar', 'Escribirle', 'Esperar respuesta'] }, { k: 'agenda_fecha', t: 'Día', tipo: 'date' }, { k: 'agenda_hora', t: 'Hora', tipo: 'time' }, { k: 'agenda_nota', t: 'Detalle', tipo: 'area' }]],
+  ['Agenda', [{ k: 'agenda_tipo', t: 'Próximo paso', tipo: 'select', op: ['', 'Reunión confirmada', 'Reunión a confirmar', 'Escribirle', 'Esperar respuesta'] }, { k: 'agenda_fecha', t: 'Día', tipo: 'date' }, { k: 'agenda_lugar', t: 'Lugar' }, { k: 'agenda_hora', t: 'Hora', tipo: 'time' }, { k: 'agenda_nota', t: 'Detalle', tipo: 'area' }]],
   ['Contacto', [{ k: 'estado_contacto', t: 'Estado', tipo: 'select', op: CONTACTO }, { k: 'fecha_contacto', t: 'Fecha del mensaje', tipo: 'date' }, { k: 'entrevista', t: 'Entrevista', tipo: 'datetime-local' }, { k: 'notas', t: 'Notas', tipo: 'area' }]],
   ['Ficha pública', [{ k: 'foto_url', t: 'Enlace a la foto' }, { k: 'google_url', t: 'Enlace de Google Maps' }, { k: 'google_puntaje', t: 'Puntaje en Google', tipo: 'number' }, { k: 'google_resenas', t: 'Cantidad de reseñas', tipo: 'number' }, { k: 'autoriza_publicar', t: 'Autorizó publicar sus datos', tipo: 'check' }, { k: 'publicado', t: 'Publicar en la página', tipo: 'check' }]],
 ];
@@ -216,9 +216,9 @@ export default function Admin() {
           </div>
         </form>
       ) : vista === 'agenda' ? (
-        <Agenda pros={pros} whatsapp={whatsapp} onAbrir={(p) => { setVista('pros'); setEdit(p); }} onListo={async (p) => {
+        <Agenda pros={pros} whatsapp={whatsapp} onAbrir={(p) => { setVista('pros'); setEdit(p); }} onCargar={(p) => { setVista('pros'); setEdit({ ...p, estado_contacto: 'Aceptó' }); }} onListo={async (p) => {
           if (!window.confirm(`¿Sacar de la agenda a ${p.nombre}?`)) return;
-          const { error } = await supabase!.from('rs_profesionales').update({ agenda_tipo: null, agenda_fecha: null, agenda_hora: null, agenda_nota: null }).eq('id', p.id);
+          const { error } = await supabase!.from('rs_profesionales').update({ agenda_tipo: null, agenda_fecha: null, agenda_hora: null, agenda_nota: null, agenda_lugar: null }).eq('id', p.id);
           if (error) return setError(error.message);
           cargar();
         }} />

@@ -27,9 +27,45 @@ const titulo = (f: string) => {
   return f < dia() ? `Atrasado: ${largo}` : largo.charAt(0).toUpperCase() + largo.slice(1);
 };
 
-type Props = { pros: Row[]; whatsapp: (t: string) => string; onAbrir: (p: Row) => void; onListo: (p: Row) => void };
+type Props = { pros: Row[]; whatsapp: (t: string) => string; onAbrir: (p: Row) => void; onListo: (p: Row) => void; onCargar: (p: Row) => void };
 
-function Lista({ pros, whatsapp, onAbrir, onListo }: Props) {
+// Tarjeta con todo lo que se sabe del profesional.
+function Tarjeta({ p, whatsapp, onAbrir, onListo, onCargar }: Omit<Props, 'pros'> & { p: Row }) {
+  const dato = (titulo: string, v: any) => (v ? <span><b>{titulo}:</b> {v}</span> : null);
+  return (
+    <article className={s.card} style={{ '--estado': COLOR[p.agenda_tipo] } as React.CSSProperties}>
+      <span className={s.badge}>{p.agenda_hora ? `${String(p.agenda_hora).slice(0, 5)} · ` : ''}{p.agenda_tipo}</span>
+      <div className={s.cardTop}>
+        {p.foto_url ? <img className={s.avatar} src={p.foto_url} alt="" /> : <span className={s.avatar} aria-hidden="true">{String(p.nombre).slice(0, 2).toUpperCase()}</span>}
+        <div>
+          <strong>{p.nombre}</strong>
+          <span className={s.muted}>{[p.rubro, p.zona].filter(Boolean).join(' · ')}</span>
+        </div>
+      </div>
+      {dato('Teléfono', p.telefono)}
+      {dato('Lugar', p.agenda_lugar)}
+      {dato('Dirección', p.direccion)}
+      <span>
+        <b>Google:</b>{' '}
+        {p.google_puntaje ? <span className={s.stars}>★ {Number(p.google_puntaje).toFixed(1)} · {p.google_resenas ?? 0} reseñas</span> : 'sin reseñas'}
+        {p.google_url && <> · <a href={p.google_url} target="_blank" rel="noopener" style={{ color: '#b45f06' }}>ver en Maps</a></>}
+      </span>
+      {dato('Matrícula', p.matricula ? `${p.matricula}${p.matricula_verificada ? ' (verificada)' : ''}` : '')}
+      {dato('Disponibilidad', p.disponibilidad)}
+      {dato('Estado', p.estado_contacto)}
+      {dato('Detalle de la reunión', p.agenda_nota)}
+      {p.notas && <span className={s.notas}>{p.notas}</span>}
+      <div className={s.acciones}>
+        {whatsapp(p.telefono) && <a className={`${s.btn} ${s.wa}`} href={whatsapp(p.telefono)} target="_blank" rel="noopener">WhatsApp</a>}
+        <button className={s.btn} onClick={() => onAbrir(p)}>Cambiar</button>
+        <button className={s.btn} onClick={() => onListo(p)}>Listo</button>
+        <button className={`${s.btn} ${s.primary}`} onClick={() => onCargar(p)}>Aceptó: cargar datos</button>
+      </div>
+    </article>
+  );
+}
+
+function Lista({ pros, ...r }: Props) {
   const items = pros
     .filter((p) => p.agenda_tipo)
     .sort((a, b) => `${a.agenda_fecha ?? '9999'} ${a.agenda_hora ?? '99'}`.localeCompare(`${b.agenda_fecha ?? '9999'} ${b.agenda_hora ?? '99'}`));
@@ -44,17 +80,7 @@ function Lista({ pros, whatsapp, onAbrir, onListo }: Props) {
           <h3>{titulo(f)}</h3>
           <div className={s.grid}>
             {items.filter((p) => (p.agenda_fecha ?? '') === f).map((p) => (
-              <article key={p.id} className={s.card} style={{ '--estado': COLOR[p.agenda_tipo] } as React.CSSProperties}>
-                <span className={s.badge}>{p.agenda_hora ? `${String(p.agenda_hora).slice(0, 5)} · ` : ''}{p.agenda_tipo}</span>
-                <strong>{p.nombre}</strong>
-                <span className={s.muted}>{p.rubro} · {p.telefono}</span>
-                {p.agenda_nota && <span>{p.agenda_nota}</span>}
-                <div className={s.acciones}>
-                  {whatsapp(p.telefono) && <a className={`${s.btn} ${s.wa}`} href={whatsapp(p.telefono)} target="_blank" rel="noopener">WhatsApp</a>}
-                  <button className={s.btn} onClick={() => onAbrir(p)}>Cambiar</button>
-                  <button className={s.btn} onClick={() => onListo(p)}>Listo</button>
-                </div>
-              </article>
+              <Tarjeta key={p.id} p={p} whatsapp={r.whatsapp} onAbrir={r.onAbrir} onListo={r.onListo} onCargar={r.onCargar} />
             ))}
           </div>
         </section>
@@ -167,17 +193,7 @@ export default function Agenda(props: Props) {
             <h2>{titulo(sel)}</h2>
             {reuniones.length === 0 && <p className={s.muted}>No tenés reuniones este día.</p>}
             {reuniones.map((p) => (
-              <div key={p.id} className={s.card} style={{ '--estado': COLOR[p.agenda_tipo] } as React.CSSProperties}>
-                <span className={s.badge}>{p.agenda_hora ? `${String(p.agenda_hora).slice(0, 5)} · ` : 'Hora a definir · '}{p.agenda_tipo}</span>
-                <strong>{p.nombre}</strong>
-                <span className={s.muted}>{p.rubro} · {p.telefono}</span>
-                {p.agenda_nota && <span>{p.agenda_nota}</span>}
-                <div className={s.acciones}>
-                  {props.whatsapp(p.telefono) && <a className={`${s.btn} ${s.wa}`} href={props.whatsapp(p.telefono)} target="_blank" rel="noopener">WhatsApp</a>}
-                  <button className={s.btn} onClick={() => props.onAbrir(p)}>Cambiar</button>
-                  <button className={s.btn} onClick={() => props.onListo(p)}>Listo</button>
-                </div>
-              </div>
+              <Tarjeta key={p.id} p={p} whatsapp={props.whatsapp} onAbrir={props.onAbrir} onListo={props.onListo} onCargar={props.onCargar} />
             ))}
 
             <h3>Horarios libres ({hhmm(ventana[0])} a {hhmm(ventana[1])})</h3>
