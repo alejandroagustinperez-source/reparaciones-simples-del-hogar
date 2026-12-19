@@ -105,18 +105,20 @@ language sql stable security definer set search_path = public as $$
   order by p.nombre
 $$;
 
-create or replace function public.rs_pedir_turno(nombre text, telefono text, direccion text, problema text, cuando text, profesional bigint default null)
+drop function if exists public.rs_pedir_turno(text,text,text,text,text,bigint);
+create function public.rs_pedir_turno(nombre text, telefono text, direccion text, problema text, cuando text, profesional bigint default null, urgencia text default 'Normal')
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if length(trim(coalesce(nombre,''))) = 0 or length(trim(coalesce(problema,''))) = 0 then raise exception 'Faltan datos'; end if;
   if (select count(*) from rs_pedidos where creado > now() - interval '1 hour') >= 30 then raise exception 'Demasiados pedidos'; end if;
-  insert into rs_pedidos (cliente_nombre, cliente_telefono, direccion, problema, cuando, profesional_id)
+  insert into rs_pedidos (cliente_nombre, cliente_telefono, direccion, problema, cuando, profesional_id, urgencia)
   values (left(nombre,100), left(telefono,40), left(direccion,200), left(problema,1000), left(cuando,100),
-    (select p.id from rs_profesionales p where p.id = profesional and p.publicado and p.autoriza_publicar));
+    (select p.id from rs_profesionales p where p.id = profesional and p.publicado and p.autoriza_publicar),
+    case when urgencia = 'Alta' then 'Alta' else 'Normal' end);
 end $$;
 
-revoke all on function public.rs_directorio(), public.rs_pedir_turno(text,text,text,text,text,bigint), public.rs_es_admin() from public;
-grant execute on function public.rs_directorio(), public.rs_pedir_turno(text,text,text,text,text,bigint) to anon, authenticated;
+revoke all on function public.rs_directorio(), public.rs_pedir_turno(text,text,text,text,text,bigint,text), public.rs_es_admin() from public;
+grant execute on function public.rs_directorio(), public.rs_pedir_turno(text,text,text,text,text,bigint,text) to anon, authenticated;
 grant execute on function public.rs_es_admin() to authenticated;
 grant select, insert, update, delete on public.rs_profesionales, public.rs_pedidos to authenticated;
 revoke all on public.rs_profesionales, public.rs_pedidos, public.rs_admins from anon;
