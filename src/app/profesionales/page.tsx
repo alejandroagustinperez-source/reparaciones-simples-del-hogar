@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     'Pedí un plomero, gasista, electricista u otro profesional en San Luis capital, La Punta, Juana Koslay y Potrero de los Funes.',
   openGraph: {
     title: 'Profesionales en San Luis | Reparaciones Simples del Hogar',
-    description: 'Pedí un turno y coordinamos quién va a tu casa.',
+    description: 'Elegí el profesional que necesitás y coordinamos el turno por WhatsApp.',
   },
 };
 

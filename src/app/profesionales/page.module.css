@@ -195,3 +195,13 @@
 .legal { font-size: 0.75rem; color: var(--text-secondary); }
 .proTop { display: flex; gap: 12px; align-items: center; }
 .foto { width: 56px; height: 56px; flex: none; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--navy); color: var(--white); font-weight: 700; }
+
+.paso { font-size: 1.125rem; font-weight: 700; color: var(--navy); margin: 24px 0 12px; scroll-margin-top: 80px; }
+.rubros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.rubro { display: flex; align-items: center; gap: 10px; padding: 14px 12px; min-height: 56px; background: var(--white); border: 2px solid #e9ecef; border-radius: var(--border-radius-md); font: inherit; font-weight: 600; color: var(--navy); text-align: left; cursor: pointer; touch-action: manipulation; }
+.rubro:hover { border-color: var(--orange); }
+.rubroActivo { border-color: var(--orange); background: var(--orange-light); }
+.rubroIcono { font-size: 1.5rem; }
+.buttonNavy { background: var(--navy); color: var(--white); }
+.nuevo { color: var(--text-secondary); }
+@media (min-width: 768px) { .rubros { grid-template-columns: repeat(3, 1fr); } }
