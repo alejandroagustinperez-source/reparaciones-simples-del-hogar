@@ -86,11 +86,15 @@ drop policy if exists rs_admin_ped on public.rs_pedidos;
 create policy rs_admin_ped on public.rs_pedidos for all to authenticated using (rs_es_admin()) with check (rs_es_admin());
 
 -- Lo único que puede hacer el público: ver el directorio autorizado y dejar un pedido.
-create or replace function public.rs_directorio()
-returns table (id bigint, nombre text, rubro text, zona text, matricula_verificada boolean, foto_url text,
-  google_url text, google_puntaje numeric, google_resenas int, trabajos bigint, puntaje numeric, cumplimiento numeric)
+-- Comentarios reales de Google (autor y texto), hasta 3 por profesional.
+alter table public.rs_profesionales add column if not exists google_comentarios jsonb not null default '[]';
+
+drop function if exists public.rs_directorio();
+create function public.rs_directorio()
+returns table (id bigint, nombre text, rubro text, zona text, disponibilidad text, matricula_verificada boolean, foto_url text,
+  google_url text, google_puntaje numeric, google_resenas int, google_comentarios jsonb, trabajos bigint, puntaje numeric, cumplimiento numeric)
 language sql stable security definer set search_path = public as $$
-  select p.id, p.nombre, p.rubro, p.zona, p.matricula_verificada, p.foto_url, p.google_url, p.google_puntaje, p.google_resenas,
+  select p.id, p.nombre, p.rubro, p.zona, p.disponibilidad, p.matricula_verificada, p.foto_url, p.google_url, p.google_puntaje, p.google_resenas, p.google_comentarios,
     count(t.id),
     round(avg((t.p_calidad + t.p_trato + t.p_limpieza + t.p_precio) / 4.0), 1),
     round(100 * avg((t.llego_horario::int + t.presupuesto_a_tiempo::int + t.termino_en_fecha::int) / 3.0))

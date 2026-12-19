@@ -6,9 +6,10 @@ import styles from './page.module.css';
 
 const WHATSAPP = '5492665066606';
 
+type Comentario = { autor: string; texto: string };
 type Pro = {
-  id: number; nombre: string; rubro: string; zona: string; matricula_verificada: boolean; foto_url: string | null;
-  google_url: string | null; google_puntaje: number | null; google_resenas: number | null;
+  id: number; nombre: string; rubro: string; zona: string; disponibilidad: string | null; matricula_verificada: boolean; foto_url: string | null;
+  google_url: string | null; google_puntaje: number | null; google_resenas: number | null; google_comentarios: Comentario[] | null;
   trabajos: number; puntaje: number | null; cumplimiento: number | null;
 };
 
@@ -31,6 +32,7 @@ export default function Turno() {
   const [pros, setPros] = useState<Pro[]>([]);
   const [rubro, setRubro] = useState<(typeof RUBROS)[number] | null>(null);
   const [pro, setPro] = useState<Pro | null>(null);
+  const [abierto, setAbierto] = useState(false);
   const [f, setF] = useState({ nombre: '', telefono: '', direccion: '', cuando: '' });
 
   useEffect(() => {
@@ -44,15 +46,25 @@ export default function Turno() {
   const elegirRubro = (r: (typeof RUBROS)[number]) => {
     setRubro(r);
     setPro(null);
+    setAbierto(false);
     setTimeout(() => document.getElementById('opciones')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
+
+  const pedir = (p: Pro | null) => { setPro(p); setAbierto(true); };
+
+  useEffect(() => {
+    if (!abierto) return;
+    const cerrar = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
+    window.addEventListener('keydown', cerrar);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', cerrar); document.body.style.overflow = ''; };
+  }, [abierto]);
 
   const enviar = (e: React.FormEvent) => {
     e.preventDefault();
     if (!rubro) return;
     const texto = [
-      `Hola, necesito un ${rubro.nombre.toLowerCase()}.`,
-      pro ? `Me interesa: ${pro.nombre}` : '',
+      pro ? `Hola, quiero solicitar turno con ${pro.nombre} (${rubro.nombre.toLowerCase()}).` : `Hola, necesito un ${rubro.nombre.toLowerCase()}.`,
       `Nombre: ${f.nombre}`,
       f.telefono && `Teléfono: ${f.telefono}`,
       `Dirección: ${f.direccion}`,
@@ -61,10 +73,11 @@ export default function Turno() {
     // El pedido queda guardado en el tablero; el WhatsApp se abre aunque el guardado falle.
     supabase?.rpc('rs_pedir_turno', {
       nombre: f.nombre, telefono: f.telefono, direccion: f.direccion, cuando: f.cuando,
-      problema: `Necesita: ${rubro.nombre}${pro ? ` (eligió a ${pro.nombre})` : ''}`,
+      problema: `Necesita: ${rubro.nombre}${pro ? ` (turno con ${pro.nombre})` : ''}`,
       profesional: pro?.id ?? null,
     }).then(() => {});
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+    setAbierto(false);
   };
 
   const campo = (k: keyof typeof f, label: string, required = false) => (
@@ -73,6 +86,9 @@ export default function Turno() {
       <input maxLength={100} required={required} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
     </label>
   );
+
+  const estrellas = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+  const num = (n: number) => String(n).replace('.', ',');
 
   return (
     <>
@@ -94,55 +110,82 @@ export default function Turno() {
       {rubro && (
         <>
           <h2 id="opciones" className={styles.paso}>
-            2. {opciones.length > 0 ? `${rubro.nombre}: elegí uno (o dejá que lo asignemos nosotros)` : 'Listo, lo coordinamos nosotros'}
+            2. {opciones.length > 0 ? `${rubro.nombre}${opciones.length > 1 ? 's' : ''} disponible${opciones.length > 1 ? 's' : ''}` : 'Lo coordinamos nosotros'}
           </h2>
-          {opciones.length > 0 ? (
-            <div className={styles.grid}>
-              {opciones.map((p) => (
-                <article key={p.id} className={`${styles.card} ${pro?.id === p.id ? styles.cardFeatured : ''}`}>
-                  <div className={styles.proTop}>
-                    {p.foto_url
-                      ? <img src={p.foto_url} alt={`Foto de ${p.nombre}`} className={styles.foto} />
-                      : <span className={styles.foto}>{p.nombre.charAt(0)}</span>}
-                    <div>
-                      <h3>{p.nombre}</h3>
-                      <p>{p.rubro}{p.zona ? ` · ${p.zona}` : ''}</p>
-                    </div>
-                  </div>
-                  {p.matricula_verificada && <p>✓ Matrícula verificada</p>}
-                  <p>
-                    {p.trabajos > 0 && p.puntaje
-                      ? `★ ${p.puntaje} de nuestros clientes (${p.trabajos} trabajos)`
-                      : <span className={styles.nuevo}>Nuevo en Reparaciones Simples</span>}
-                  </p>
-                  {p.trabajos > 0 && p.cumplimiento != null && <p>Cumplimiento: {p.cumplimiento}%</p>}
-                  {p.google_puntaje && (
-                    <p>
-                      ★ {p.google_puntaje} en Google{p.google_resenas ? ` (${p.google_resenas} opiniones)` : ''}
-                      {p.google_url && <> · <a href={p.google_url} target="_blank" rel="noopener noreferrer" className={styles.footerLink}>Ver comentarios en Google</a></>}
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    className={`${styles.button} ${pro?.id === p.id ? styles.buttonNavy : styles.buttonOrange}`}
-                    onClick={() => { setPro(pro?.id === p.id ? null : p); }}
-                  >
-                    {pro?.id === p.id ? '✓ Elegido (tocá para quitar)' : 'Elegir a este profesional'}
-                  </button>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className={styles.legal}>
-              Todavía no tenemos {rubro.nombre.toLowerCase()} publicados en la web. Mandanos el pedido y te conseguimos uno de la zona.
-            </p>
-          )}
 
-          <form className={styles.card} style={{ marginTop: 24 }} onSubmit={enviar}>
-            <h2 className={styles.planName}>
-              3. {pro ? `Pedí turno con ${pro.nombre}` : `Pedí tu ${rubro.nombre.toLowerCase()}`}
-            </h2>
-            <p>Dejanos tus datos y seguimos por WhatsApp: ahí coordinamos el turno con el profesional.</p>
+          {opciones.map((p) => {
+            const servicios = p.rubro.split(',').map((x) => x.trim()).filter(Boolean);
+            const comentarios = (p.google_comentarios || []).slice(0, 3);
+            return (
+              <article key={p.id} className={styles.ficha}>
+                <div className={styles.fichaTop}>
+                  {p.foto_url
+                    ? <img src={p.foto_url} alt={`Foto de ${p.nombre}`} className={styles.fichaFoto} />
+                    : <span className={styles.fichaFoto}>{p.nombre.charAt(0)}</span>}
+                  <div className={styles.fichaTitulo}>
+                    <h3>{p.nombre}</h3>
+                    <p className={styles.fichaRubro}>{rubro.icono} {rubro.nombre}</p>
+                    {p.google_puntaje ? (
+                      <p className={styles.fichaPuntaje}>
+                        <span className={styles.estrellas} aria-hidden="true">{estrellas(p.google_puntaje)}</span>{' '}
+                        <b>{num(p.google_puntaje)}</b> en Google{p.google_resenas ? ` · ${p.google_resenas} opiniones` : ''}
+                      </p>
+                    ) : null}
+                    <p className={styles.nuevo}>
+                      {p.trabajos > 0 && p.puntaje
+                        ? `★ ${num(p.puntaje)} de nuestros clientes (${p.trabajos} trabajos)${p.cumplimiento != null ? ` · Cumplimiento ${p.cumplimiento}%` : ''}`
+                        : 'Nuevo en Reparaciones Simples'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.chips}>
+                  {servicios.map((x) => <span key={x}>{x}</span>)}
+                </div>
+
+                <dl className={styles.datos}>
+                  {p.zona && (<><dt>📍 Zonas</dt><dd>{p.zona}</dd></>)}
+                  {p.disponibilidad && (<><dt>🕐 Atiende</dt><dd>{p.disponibilidad}</dd></>)}
+                  {p.matricula_verificada && (<><dt>✓ Matrícula</dt><dd>Verificada</dd></>)}
+                </dl>
+
+                {comentarios.length > 0 && (
+                  <div className={styles.comentarios}>
+                    <h4>Lo que dicen en Google</h4>
+                    {comentarios.map((c, i) => (
+                      <blockquote key={i}>
+                        <p>“{c.texto}”</p>
+                        <cite>— {c.autor}</cite>
+                      </blockquote>
+                    ))}
+                    {p.google_url && <a href={p.google_url} target="_blank" rel="noopener noreferrer" className={styles.footerLink}>Ver todas las opiniones en Google →</a>}
+                  </div>
+                )}
+
+                <button type="button" className={`${styles.button} ${styles.buttonOrange}`} onClick={() => pedir(p)}>
+                  Solicitar turno
+                </button>
+              </article>
+            );
+          })}
+
+          {opciones.length === 0 && (
+            <div className={styles.card}>
+              <p>Todavía no tenemos {rubro.nombre.toLowerCase()} publicados en la web. Mandanos el pedido y te conseguimos uno de la zona.</p>
+              <button type="button" className={`${styles.button} ${styles.buttonOrange}`} onClick={() => pedir(null)}>
+                Pedir {rubro.nombre.toLowerCase()} por WhatsApp
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {abierto && rubro && (
+        <div className={styles.fondo} onClick={() => setAbierto(false)}>
+          <form className={styles.modal} role="dialog" aria-modal="true" aria-label="Solicitar turno" onClick={(e) => e.stopPropagation()} onSubmit={enviar}>
+            <button type="button" className={styles.cerrar} aria-label="Cerrar" onClick={() => setAbierto(false)}>×</button>
+            <h2 className={styles.planName}>{pro ? `Turno con ${pro.nombre}` : `Pedí tu ${rubro.nombre.toLowerCase()}`}</h2>
+            <p>Dejanos tus datos y seguimos por WhatsApp: ahí coordinamos el turno.</p>
             {campo('nombre', 'Tu nombre', true)}
             {campo('telefono', 'Tu teléfono')}
             {campo('direccion', 'Dirección y barrio', true)}
@@ -150,7 +193,7 @@ export default function Turno() {
             <button type="submit" className={`${styles.button} ${styles.buttonOrange}`}>Enviar al WhatsApp →</button>
             <p className={styles.legal}>Usamos estos datos para coordinar la visita. <a href="/politica-de-privacidad" className={styles.footerLink}>Política de privacidad</a></p>
           </form>
-        </>
+        </div>
       )}
     </>
   );
